@@ -10,7 +10,6 @@ import { BaseScript } from "script/Base.s.sol";
 import { ConfigReader } from "script/ConfigReader.s.sol";
 import { CrossChainTellerBase } from "src/base/Roles/CrossChain/CrossChainTellerBase.sol";
 import { stdJson as StdJson } from "@forge-std/StdJson.sol";
-import { DistributorCodeDepositor } from "src/helper/DistributorCodeDepositor.sol";
 import "src/helper/Constants.sol";
 
 /**
@@ -139,15 +138,11 @@ contract DeployRolesAuthority is BaseScript {
         // --- Set Public Capabilities ---
         rolesAuthority.setPublicCapability(config.teller, CrossChainTellerBase.bridge.selector, true);
 
-        // With the DCD gating deposits, we do not make depositAndBridge public capability. This must be manually
-        // configured If the DCD is deployed we set the role capability for the DEPOSITOR_ROLE and grant it to the DCD
-        // once deployed
+        // The DCD's public capabilities and DEPOSITOR_ROLE grant are set in 09_DeployDistributorCodeDepositor, since
+        // the DCD takes this authority as a constructor arg and cannot exist yet.
         if (config.distributorCodeDepositorDeploy) {
             rolesAuthority.setRoleCapability(
                 DEPOSITOR_ROLE, config.teller, TellerWithMultiAssetSupport.deposit.selector, true
-            );
-            rolesAuthority.setPublicCapability(
-                config.distributorCodeDepositor, DistributorCodeDepositor.deposit.selector, true
             );
         } else {
             rolesAuthority.setPublicCapability(config.teller, TellerWithMultiAssetSupport.deposit.selector, true);
